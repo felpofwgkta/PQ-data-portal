@@ -35,7 +35,8 @@ scripts/
 pip install -r requirements.txt
 python scripts\discovery_manifest.py
 python scripts\resolve_company_scope.py
-$env:SUPABASE_DB_URL="postgresql://..."
+$env:DATABASE_URL="postgresql://postgres:postgres@localhost:5432/pq_data_portal"
+python scripts\create_local_database.py
 python scripts\apply_migrations.py
 python scripts\ingest_raw.py --dry-run --max-files 4
 python scripts\ingest_raw.py
@@ -46,6 +47,25 @@ Para retomar uma carga interrompida:
 ```powershell
 python scripts\ingest_raw.py --resume
 ```
+
+## Postgres local no Windows
+
+O projeto usa Postgres local como banco de trabalho recomendado para desenvolvimento. Se Postgres ainda nao estiver instalado, abra um PowerShell como Administrador e execute:
+
+```powershell
+choco install postgresql --params '/Password:postgres /Port:5432' --params-global -y
+```
+
+Depois feche e reabra o terminal para garantir que `psql` e os binarios do Postgres estejam no `PATH`.
+
+Para validar:
+
+```powershell
+$env:PGPASSWORD="postgres"
+psql -U postgres -h localhost -p 5432 -c "\conninfo"
+```
+
+O Supabase continua sendo um destino remoto compativel com Postgres, mas nao e o banco principal de desenvolvimento local.
 
 ## Decisoes de modelagem
 
