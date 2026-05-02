@@ -1,0 +1,38 @@
+scope_id,ticker_principal,company_label,match_terms,cd_cvm_hint,cluster_setorial,subsetor,eh_grupo_eletrobras,include_core,notas_societarias
+itub,ITUB,Itau Unibanco Holding,ITAU UNIBANCO HOLDING,,financeiro,banco,false,true,
+itsa,ITSA,Itausa,ITAUSA,,financeiro,holding,false,true,
+bbdc,BBDC,Bradesco,BRADESCO,906,financeiro,banco,false,true,
+bbas,BBAS,Banco do Brasil,BCO BRASIL|BANCO DO BRASIL,,financeiro,banco,false,true,
+sanb,SANB,Santander Brasil,SANTANDER BRASIL,,financeiro,banco,false,true,
+b3sa,B3SA,B3,BRASIL BOLSA BALCAO|B3 S.A,,financeiro,infraestrutura_mercado,false,true,
+bpac,BPAC,BTG Pactual,BTG PACTUAL,22616,financeiro,banco_investimento,false,true,
+petr,PETR,Petrobras,PETROLEO BRASILEIRO|PETROBRAS,9512,oleo_gas,integrada,false,true,
+vbbr,VBBR,Vibra, PETROBRAS DISTRIBUIDORA|VIBRA ENERGIA,,oleo_gas,distribuicao,false,true,
+ugpa,UGPA,Ultrapar,ULTRAPAR,,oleo_gas,distribuicao,false,true,
+vale,VALE,Vale,VALE S.A,,mineracao_siderurgia,mineracao,false,true,
+ggbr,GGBR,Gerdau,GERDAU S.A,3980,mineracao_siderurgia,siderurgia,false,true,
+goau,GOAU,Metalurgica Gerdau,METALURGICA GERDAU,,mineracao_siderurgia,holding,false,true,
+csna,CSNA,CSN,CIA SIDERURGICA NACIONAL|COMPANHIA SIDERURGICA NACIONAL|SID NACIONAL,4030,mineracao_siderurgia,siderurgia,false,true,
+usim,USIM,Usiminas,USINAS SIDERURGICAS DE MINAS GERAIS|USIMINAS,,mineracao_siderurgia,siderurgia,false,true,
+elet,ELET,Eletrobras,AXIA ENERGIA|CENTRAIS ELETRICAS BRASILEIRAS|ELETROBRAS,2437,utilities,energia_eletrica,true,true,Privatizacao em 2022 e mudanca de denominacao para Axia em 2024 observada nos dados
+cmig,CMIG,Cemig,CEMIG|CIA ENERGETICA DE MINAS GERAIS,2453,utilities,energia_eletrica,false,true,
+egie,EGIE,Engie Brasil,ENGIE BRASIL,,utilities,energia_eletrica,false,true,
+eqtl,EQTL,Equatorial,EQUATORIAL ENERGIA,,utilities,energia_eletrica,false,true,
+sbsp,SBSP,Sabesp,SABESP|CIA SANEAMENTO BASICO EST SAO PAULO|CIA SANEAMENTO BASICO ESTADO SAO PAULO,14443,utilities,saneamento,false,true,
+cple,CPLE,Copel,COPEL|CIA PARANAENSE DE ENERGIA,14311,utilities,energia_eletrica,false,true,
+lren,LREN,Lojas Renner,LOJAS RENNER,,varejo_consumo,varejo,false,true,
+mglu,MGLU,Magazine Luiza,MAGAZINE LUIZA,,varejo_consumo,varejo,false,true,
+asai,ASAI,Assai,SENDAS DISTRIBUIDORA|ASSAI,,varejo_consumo,atacarejo,false,true,
+abev,ABEV,Ambev,AMBEV,23264,varejo_consumo,bebidas,false,true,
+jbss,JBSS,JBS,JBS S.A,,agro_alimentos,proteina,false,true,
+mrfg,MRFG,Marfrig,MARFRIG,,agro_alimentos,proteina,false,true,
+brfs,BRFS,BRF,BRF S.A,,agro_alimentos,alimentos,false,true,
+suzb,SUZB,Suzano,SUZANO,13986,papel_celulose,papel_celulose,false,true,
+klbn,KLBN,Klabin,KLABIN,,papel_celulose,papel_celulose,false,true,
+wege,WEGE,WEG,WEG S.A,,industrial,bens_capital,false,true,
+embr,EMBR,Embraer,EMBRAER,,industrial,aeroespacial,false,true,
+furnas,FURNAS,Furnas,FURNAS CENTRAIS ELETRICAS,,utilities,energia_eletrica,true,false,Anexo grupo Eletrobras enquanto emissora independente
+chesf,CHESF,Chesf,COMPANHIA HIDRO ELETRICA DO SAO FRANCISCO|CIA HIDRO ELETRICA DO SAO FRANCISCO|CHESF|AXIA ENERGIA NORDESTE,3328,utilities,energia_eletrica,true,false,Anexo grupo Eletrobras enquanto emissora independente
+eletronorte,ELETRONORTE,Eletronorte,CENTRAIS ELETRICAS DO NORTE DO BRASIL|ELETRONORTE|AXIA ENERGIA NORTE,27472,utilities,energia_eletrica,true,false,Anexo grupo Eletrobras enquanto emissora independente
+eletrosul,ELETROSUL,Eletrosul,ELETROSUL|AXIA ENERGIA SUL,27480,utilities,energia_eletrica,true,false,Anexo grupo Eletrobras enquanto emissora independente
+cgtee,CGTEE,CGTEE,CGTEE|COMPANHIA DE GERACAO TERMICA DE ENERGIA ELETRICA,,utilities,energia_eletrica,true,false,Anexo grupo Eletrobras enquanto emissora independente

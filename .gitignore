@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+raw-data/
+master_prompt_portal.md
+manifests/
+
+.DS_Store
+Thumbs.db
