@@ -1,6 +1,7 @@
 .env
 .venv/
 venv/
+.tmp/
 __pycache__/
 *.py[cod]
 

@@ -41,6 +41,12 @@ python scripts\ingest_raw.py --dry-run --max-files 4
 python scripts\ingest_raw.py
 ```
 
+Para retomar uma carga interrompida:
+
+```powershell
+python scripts\ingest_raw.py --resume
+```
+
 ## Decisoes de modelagem
 
 - `CD_CVM` e preservado como texto de 6 digitos em campos raw (`cd_cvm_raw`) e normalizado para inteiro (`cd_cvm`) em chaves internas.

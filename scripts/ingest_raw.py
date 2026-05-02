@@ -29,6 +29,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--skip-registry", action="store_true")
     parser.add_argument("--skip-statements", action="store_true")
     parser.add_argument("--skip-latest-recompute", action="store_true")
+    parser.add_argument(
+        "--latest-recompute-mode",
+        choices=["chunked", "procedure"],
+        default="chunked",
+        help="Use chunked Python-side recompute by default to avoid large temporary files on Supabase.",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Skip files already registered with the same hash and a non-null rows_loaded value.",
+    )
     return parser.parse_args()
 
 
@@ -202,6 +213,30 @@ def update_document_rows(conn, document_id: str, rows_loaded: int) -> None:
         )
 
 
+def already_loaded(conn, manifest_row: dict[str, str], file_hash: str) -> bool:
+    sql = """
+        select 1
+        from public.dfp_raw_documents
+        where tipo_documento = %s
+          and ano = %s
+          and arquivo_origem = %s
+          and hash_arquivo = %s
+          and rows_loaded is not null
+        limit 1
+    """
+    with conn.cursor() as cur:
+        cur.execute(
+            sql,
+            (
+                manifest_row["document_type"],
+                int(manifest_row["year"]),
+                manifest_row["file_name"],
+                file_hash,
+            ),
+        )
+        return cur.fetchone() is not None
+
+
 def upsert_registry_batch(conn, rows: list[tuple]) -> None:
     sql = """
         insert into public.dfp_document_registry (
@@ -348,6 +383,58 @@ def process_statement_file(
     return matched
 
 
+def recompute_latest_versions_chunked(conn) -> int:
+    combos_sql = """
+        select distinct cd_cvm, tipo_documento, grupo_dfp, escopo
+        from public.dfp_raw_lines
+        order by cd_cvm, tipo_documento, grupo_dfp, escopo
+    """
+    reset_sql = """
+        update public.dfp_raw_lines
+        set is_latest_version = false
+        where cd_cvm = %s
+          and tipo_documento = %s
+          and grupo_dfp = %s
+          and escopo = %s
+          and is_latest_version
+    """
+    mark_sql = """
+        with ranked as (
+          select
+            id,
+            row_number() over (
+              partition by dt_refer, cd_conta, ordem_exerc, dt_ini_exerc_key, dt_fim_exerc_key
+              order by versao desc, id desc
+            ) = 1 as should_be_latest
+          from public.dfp_raw_lines
+          where cd_cvm = %s
+            and tipo_documento = %s
+            and grupo_dfp = %s
+            and escopo = %s
+        )
+        update public.dfp_raw_lines target
+        set is_latest_version = true
+        from ranked
+        where target.id = ranked.id
+          and ranked.should_be_latest
+          and not target.is_latest_version
+    """
+    with conn.cursor() as cur:
+        cur.execute(combos_sql)
+        combos = cur.fetchall()
+
+    for index, combo in enumerate(combos, start=1):
+        with conn.cursor() as cur:
+            cur.execute(reset_sql, combo)
+            cur.execute(mark_sql, combo)
+        conn.commit()
+        print(
+            "latest_recompute_chunk="
+            f"{index}/{len(combos)} cd_cvm={combo[0]} tipo={combo[1]} grupo={combo[2]} escopo={combo[3]}"
+        )
+    return len(combos)
+
+
 def main() -> None:
     args = parse_args()
     companies = read_selected_companies(Path(args.companies))
@@ -372,11 +459,16 @@ def main() -> None:
 
     total_matched = 0
     processed_files = 0
+    skipped_files = 0
     try:
         for manifest_row in manifest_rows:
             path = Path(manifest_row["path"])
             file_hash = sha256_file(path)
             document_id = None
+            if args.resume and not args.dry_run and already_loaded(conn, manifest_row, file_hash):
+                skipped_files += 1
+                print(f"{manifest_row['file_name']}: skipped_already_loaded=true")
+                continue
             if not args.dry_run:
                 document_id = upsert_raw_document(conn, manifest_row, file_hash, path.stat().st_size)
 
@@ -398,9 +490,12 @@ def main() -> None:
             print(f"{manifest_row['file_name']}: matched_rows={matched}")
 
         if not args.dry_run and not args.skip_latest_recompute:
-            with conn.cursor() as cur:
-                cur.execute("call public.recompute_dfp_raw_latest_versions()")
-            conn.commit()
+            if args.latest_recompute_mode == "procedure":
+                with conn.cursor() as cur:
+                    cur.execute("call public.recompute_dfp_raw_latest_versions()")
+                conn.commit()
+            else:
+                recompute_latest_versions_chunked(conn)
     except Exception:
         if conn is not None:
             conn.rollback()
@@ -410,6 +505,7 @@ def main() -> None:
             conn.close()
 
     print(f"processed_files={processed_files}")
+    print(f"skipped_files={skipped_files}")
     print(f"matched_rows={total_matched}")
     print(f"selected_companies={len(company_raw_codes)}")
     print(f"dry_run={str(args.dry_run).lower()}")
