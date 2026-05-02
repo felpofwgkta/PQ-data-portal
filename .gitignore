@@ -4,6 +4,7 @@ venv/
 .tmp/
 __pycache__/
 *.py[cod]
+*.log
 
 raw-data/
 master_prompt_portal.md
